@@ -1,0 +1,20 @@
+Este é um arquivo de texto temporário para a pasta 'images'.
+
+Nesta pasta, você deve adicionar as seguintes imagens para que o site funcione corretamente:
+
+1. hero-bg.jpg - Imagem de fundo para o banner principal
+2. about-preview.jpg - Imagem da seção Sobre na página inicial
+3. service-1.jpg até service-6.jpg - Imagens dos serviços oferecidos
+4. about-main.jpg - Imagem principal da página Sobre
+5. founder.jpg - Foto da fundadora
+6. gallery-1.jpg até gallery-4.jpg - Imagens para a galeria na página Procedimentos
+7. space-1.jpg até space-3.jpg - Imagens do espaço físico
+
+Você deve substituir este arquivo e adicionar suas próprias imagens antes de publicar o site.
+
+Sugestão: 
+- Para imagens de banner e fundo, use dimensões maiores (ex: 1920x1080px)
+- Para imagens de serviços e galerias, use dimensões médias (ex: 800x600px)
+- Para foto da fundadora, use uma imagem quadrada (ex: 400x400px)
+
+Todas as imagens devem ser otimizadas para web para garantir o carregamento rápido do site.
