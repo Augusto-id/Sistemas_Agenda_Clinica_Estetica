@@ -27,7 +27,7 @@ export default function Home() {
     return (
         <PublicLayout active="Home">
             {/* Hero */}
-            <section className="pub-hero">
+            <section className="pub-hero" style={{ backgroundImage: "url(/images/about-preview.jpg)" }}>
                 <div className="pub-container">
                     <div className="pub-hero-content">
                         <motion.h2 {...fade(0)}>Eleve sua autoestima através da beleza</motion.h2>

@@ -251,7 +251,6 @@
   position: relative;
   padding: var(--pub-spacing-xl) 0;
   background-color: var(--pub-accent);
-  background-image: url('/images/about-preview.jpg');
   background-size: cover;
   background-position: center;
   overflow: hidden;

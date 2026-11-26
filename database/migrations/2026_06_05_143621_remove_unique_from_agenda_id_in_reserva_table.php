@@ -6,23 +6,32 @@ use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
 {
-    /**
-     * Run the migrations.
-     */
     public function up(): void
     {
-        Schema::table('reserva', function (Blueprint $table) {
-            $table->dropForeign('fk_reserva_agenda');
-            $table->dropIndex('agenda_id');
-            $table->foreign('agenda_id', 'fk_reserva_agenda')->references('id')->on('agenda');
-        });
+        // Keep an index for the foreign key before removing the unique constraint.
+        if (!Schema::hasIndex('reserva', 'reserva_agenda_id_index')) {
+            Schema::table('reserva', function (Blueprint $table) {
+                $table->index('agenda_id');
+            });
+        }
+
+        if (Schema::hasIndex('reserva', 'reserva_agenda_id_unique')) {
+            Schema::table('reserva', function (Blueprint $table) {
+                $table->dropUnique(['agenda_id']);
+            });
+        }
     }
 
     public function down(): void
     {
         Schema::table('reserva', function (Blueprint $table) {
-            $table->dropForeign('fk_reserva_agenda');
             $table->unique('agenda_id');
         });
+
+        if (Schema::hasIndex('reserva', 'reserva_agenda_id_index')) {
+            Schema::table('reserva', function (Blueprint $table) {
+                $table->dropIndex(['agenda_id']);
+            });
+        }
     }
 };

@@ -1,219 +1,83 @@
-# Sistema Clinica Estetica Debora Alves
+# Agenda para Clínica de Estética
 
-Sistema web de agendamento para uma clinica estetica, desenvolvido com Laravel 12 no back-end e React/Inertia no front-end.
+Sistema web desenvolvido como trabalho de extensão da UNIFOR-MG. Clientes consultam a disponibilidade, reservam procedimentos e acompanham seus agendamentos. A equipe da clínica usa um painel separado para organizar horários e reservas.
 
-O projeto possui area publica, cadastro e login de clientes, area administrativa, calendario de agenda, reservas, cancelamentos e geracao automatica de horarios disponiveis.
+## O que o sistema faz
 
-## Tecnologias
+- **Área pública:** apresenta a clínica, os procedimentos ativos e os canais de contato.
+- **Área do cliente:** cadastro, login, calendário de horários disponíveis, reserva e cancelamento.
+- **Área administrativa:** calendário, listagem de clientes, criação e bloqueio de horários e gestão de reservas.
 
-| Tecnologia | Uso |
-|---|---|
-| PHP 8.2+ | Linguagem do back-end |
-| Laravel 12 | Framework principal |
-| MySQL | Banco de dados |
-| React | Interface do usuario |
-| Inertia.js | Integracao Laravel + React |
-| Vite | Build e servidor de assets |
-| Tailwind CSS | Estilizacao |
-| FullCalendar | Calendario de agendamentos |
+A agenda gera horários de uma hora de terça a sábado, respeitando o expediente e os feriados definidos no [serviço de disponibilidade](app/Services/DisponibilidadeService.php). Ao reservar, o back-end bloqueia o registro do horário durante a transação e verifica se ele continua disponível e comporta a duração do procedimento. Um cancelamento preserva o registro da reserva e libera o horário para outra pessoa.
 
-## Pre-requisitos
+**Stack:** PHP 8.2+, Laravel 12, MySQL, React 19, Inertia.js, FullCalendar, Tailwind CSS e Vite.
 
-Antes de rodar o projeto, instale:
+## Rodar localmente
 
-- PHP 8.2 ou superior
-- Composer
-- Node.js e npm
-- MySQL, por exemplo via XAMPP
+Você vai precisar de PHP 8.2+ com as extensões `pdo_mysql` e `fileinfo`, Composer 2, MySQL e Node.js 20.19+ na linha 20 ou 22.12+.
 
-No Windows/PowerShell, se o comando `npm` estiver bloqueado pela politica de execucao, use `npm.cmd`.
-
-## Como Rodar
-
-Entre na pasta do projeto:
-
-```powershell
-cd C:\Users\Augusto\Documents\Sistema_Clinica_Estetica_Debora_Agenda
-```
-
-Instale as dependencias PHP:
-
-```powershell
+```bash
+git clone https://github.com/Augusto-id/Sistemas_Agenda_Clinica_Estetica.git
+cd Sistemas_Agenda_Clinica_Estetica
 composer install
+npm ci
 ```
 
-Instale as dependencias JavaScript:
+Crie o arquivo de configuração a partir de `.env.example`. Se já tiver um `.env`, use o arquivo existente.
 
-```powershell
-npm.cmd install
-```
-
-Crie/configure o arquivo `.env`:
-
-```powershell
-copy .env.example .env
+```bash
+cp .env.example .env
 php artisan key:generate
 ```
 
-Se o arquivo `.env` ja existir, apenas confira a configuracao do banco.
+No PowerShell, use `Copy-Item .env.example .env`. Caso o PowerShell bloqueie o script do npm, execute `npm.cmd` no lugar de `npm`.
 
-## Configuracao do Banco
+Crie um banco local vazio chamado `clinica_estetica` e ajuste os campos abaixo no `.env` com as credenciais do seu MySQL.
 
-O projeto esta configurado para MySQL. No `.env`, ajuste estes campos de acordo com o seu ambiente:
-
-```env
+```dotenv
 DB_CONNECTION=mysql
 DB_HOST=127.0.0.1
 DB_PORT=3306
 DB_DATABASE=clinica_estetica
 DB_USERNAME=root
-DB_PASSWORD=root
-```
-
-Se estiver usando XAMPP e o usuario `root` nao tiver senha, deixe:
-
-```env
 DB_PASSWORD=
 ```
 
-Crie o banco `clinica_estetica` no MySQL/phpMyAdmin e rode as migrations com seeders:
+No banco local, crie as tabelas, carregue os dados de demonstração e inicie o servidor:
 
-```powershell
+```bash
 php artisan migrate --seed
-```
-
-## Iniciar o Projeto
-
-Use dois terminais.
-
-Terminal 1, servidor Laravel:
-
-```powershell
 php artisan serve
 ```
 
-Terminal 2, Vite:
+Em outro terminal, na raiz do projeto, rode `npm run dev`. Abra [localhost:8000](http://localhost:8000).
 
-```powershell
-npm.cmd run dev
-```
+### Experimente o fluxo
 
-Acesse:
-
-```text
-http://localhost:8000
-```
-
-Tambem existe o script:
-
-```powershell
-composer dev
-```
-
-Ele tenta iniciar Laravel, fila, logs e Vite ao mesmo tempo. Para diagnosticar problemas, os dois terminais separados costumam ser mais simples.
-
-## Acessos Padrao
-
-Depois de rodar `php artisan migrate --seed`, os seeders criam:
-
-| Perfil | URL | Usuario | Senha |
-|---|---|---|---|
+| Perfil | Página de login | E-mail | Senha |
+| --- | --- | --- | --- |
 | Cliente | `/login` | `cliente@teste.com` | `senha123` |
-| Admin | `/admin/login` | `admin@teste.com` | `admin123` |
+| Administrador | `/admin/login` | `admin@teste.com` | `admin123` |
 
-## Rotas Principais
+As contas são para demonstração local. Para experimentar, entre como cliente, selecione um procedimento e reserve um horário futuro em **Agenda**. A reserva aparece em **Meus agendamentos** e na agenda administrativa. Cancele a reserva com mais de 30 minutos de antecedência e confira se o horário volta a aparecer como disponível.
 
-| Rota | Descricao |
-|---|---|
-| `/` | Pagina inicial publica |
-| `/sobre` | Pagina sobre |
-| `/procedimentos` | Lista publica de procedimentos |
-| `/contato` | Contato |
-| `/login` | Login do cliente |
-| `/register` | Cadastro do cliente |
-| `/agenda` | Agenda do cliente |
-| `/meus-agendamentos` | Agendamentos do cliente |
-| `/admin/login` | Login administrativo |
-| `/admin/agenda` | Gestao da agenda |
-| `/admin/clientes` | Listagem de clientes |
+## Onde está o código
 
-## Estrutura Principal
+| Caminho | Responsabilidade |
+| --- | --- |
+| [`routes/web.php`](routes/web.php) | Rotas públicas, do cliente e da administração |
+| [`app/Http/Controllers`](app/Http/Controllers) | Validação e fluxos de agendamento por perfil |
+| [`app/Services/DisponibilidadeService.php`](app/Services/DisponibilidadeService.php) | Geração de horários conforme expediente e feriados |
+| [`app/Models/Agenda`](app/Models/Agenda) | Modelos de horário, reserva e procedimento |
+| [`resources/js/Pages`](resources/js/Pages) | Telas React para cada área |
+| [`database`](database) | Migrations e dados de demonstração |
 
-```text
-app/
-  Console/Commands/AgendaGerarCommand.php
-  Http/Controllers/
-  Http/Middleware/
-  Models/
-  Services/DisponibilidadeService.php
+## Comandos úteis
 
-database/
-  migrations/
-  seeders/
-
-resources/
-  css/
-  js/
-    Layouts/
-    Pages/
-      Admin/
-      Cliente/
-      Public/
-  views/
-
-routes/
-  web.php
-  console.php
+```bash
+npm run build                    # Gera os assets que o Laravel serve sem o Vite em execução
+php artisan test                 # Executa a suíte existente
+php artisan agenda:gerar --dias=90  # Gera os horários manualmente
 ```
 
-## Pastas Geradas ou Dispensaveis
-
-Estas pastas nao fazem parte do codigo-fonte principal e podem ser recriadas:
-
-| Pasta | Observacao |
-|---|---|
-| `vendor/` | Dependencias PHP. Recria com `composer install`. |
-| `node_modules/` | Dependencias JS. Recria com `npm.cmd install`. |
-| `public/build/` | Build do Vite. Recria com `npm.cmd run build`. |
-| `storage/framework/views/` | Cache de views. Limpa com `php artisan view:clear`. |
-| `storage/logs/` | Logs da aplicacao. Pode limpar se nao precisar investigar erros. |
-| `Site/` | Parece ser uma versao estatica antiga do site. O sistema atual usa Laravel + React em `resources/js`. |
-
-## Comandos Uteis
-
-Listar rotas:
-
-```powershell
-php artisan route:list
-```
-
-Rodar testes:
-
-```powershell
-php artisan test
-```
-
-Gerar slots de agenda manualmente:
-
-```powershell
-php artisan agenda:gerar --dias=90
-```
-
-Limpar caches:
-
-```powershell
-php artisan optimize:clear
-```
-
-Build de producao:
-
-```powershell
-npm.cmd run build
-```
-
-## Observacoes
-
-- O sistema usa sessoes customizadas para cliente e admin.
-- O calendario usa horarios salvos na tabela `agenda`.
-- A disponibilidade automatica e controlada por `app/Services/DisponibilidadeService.php`.
-- A pasta `Site/` nao parece ser usada pela aplicacao Laravel atual.
+Rode `npm run build` antes de executar os testes em um checkout novo.
